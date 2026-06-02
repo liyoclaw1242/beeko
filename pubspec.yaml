@@ -1,0 +1,76 @@
+name: mochi
+description: "本地優先的語音生活管理 App（STT 捕捉待辦 + 吉祥物提醒）。"
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"      # 用到 Color.withValues 等較新 API
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── 本地加密資料庫 ───────────────────────────────
+  drift: ^2.18.0
+  sqlite3: ^2.4.0                      # 直接用到（產生加密金鑰的 randomblob）
+  # 注意：sqlcipher_flutter_libs 是 sqlite3_flutter_libs 的「加密替代版」，
+  # 提供相同的 sqlite3 native 符號但編入 SQLCipher → 兩者擇一，不可並存
+  # （並存會撞 Android namespace eu.simonbinder.sqlite3_flutter_libs）。
+  sqlcipher_flutter_libs: ^0.6.4      # 加密：取代 sqlite3_flutter_libs
+  path_provider: ^2.1.3
+  path: ^1.9.0
+
+  # ── 安全金鑰存放（DB 加密金鑰放系統 Keychain/Keystore）
+  flutter_secure_storage: ^9.2.2
+
+  # ── 語音捕捉 ─────────────────────────────────────
+  record: ^7.0.0                       # 錄音，設定 16kHz mono PCM 給 whisper
+  # 註：必須用 7.x —— record 5.x 把 record_linux 鎖在 <1.0.0(0.7.2)，
+  # 該版未實作 interface 1.6.0 的 startStream/hasPermission(request:)，
+  # 而 dart_plugin_registrant 連 Android build 都會編到它 → build 掛。
+  # 7.x 整個 record_* 家族一致到 2.x，從根本解掉，不需 dependency_overrides。
+  whisper_ggml: ^1.7.0                  # whisper.cpp 綁定（FFI + 模型下載）
+  flutter_open_chinese_convert: ^0.9.0  # OpenCC s2twp：簡→繁台灣化後處理
+
+  # ── 本地推播（提醒主力，完全本地不需後端）────────
+  flutter_local_notifications: ^17.1.2
+  timezone: ^0.9.3
+
+  # ── 桌面 Widget 橋接 ─────────────────────────────
+  home_widget: ^0.6.0
+
+  # ── 狀態管理 ─────────────────────────────────────
+  flutter_riverpod: ^2.5.1
+
+  # ── 字體（編輯感襯線 + UI sans）───────────────────
+  google_fonts: ^6.2.1                 # 之後可改為 assets/ 內建字體以完全離線
+
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.18.0
+  build_runner: ^2.4.11
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/        # whisper 模型首次啟動下載到此（不打包進 bundle）
+    - assets/mascot/        # 吉祥物四款心情圖：happy/calm/nudge/anxious .png
+  # 若改用內建字體，取消下列註解並放入字檔，移除 google_fonts：
+  # fonts:
+  #   - family: Fraunces
+  #     fonts:
+  #       - asset: assets/fonts/Fraunces-Regular.ttf
+  #       - asset: assets/fonts/Fraunces-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Fraunces-SemiBold.ttf
+  #         weight: 600
+  #   - family: Inter
+  #     fonts:
+  #       - asset: assets/fonts/Inter-Regular.ttf
+  #       - asset: assets/fonts/Inter-Medium.ttf
+  #         weight: 500

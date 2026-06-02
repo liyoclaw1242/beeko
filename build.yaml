@@ -1,0 +1,13 @@
+# drift 程式碼產生設定
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # 產生現代 API、可空型別安全、以及 schema 版本驗證所需資訊
+          store_date_time_values_as_text: true   # DateTime 以 ISO8601 文字存，跨時區安全
+          named_parameters: true
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.39"

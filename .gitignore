@@ -1,0 +1,30 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock        # app 專案通常會 commit lock；自用先忽略，團隊化再改
+
+# 產生檔（用 build_runner 重建即可，避免 diff 噪音）
+*.g.dart
+*.freezed.dart
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS
+.DS_Store
+
+# 機密 / 本地資料
+*.env
+assets/models/*.bin      # whisper 模型不進版控（首次啟動下載）
+assets/models/*.gguf
+
+# 原生（flutter create . 補上後視需要調整）
+ios/Pods/
+ios/.symlinks/
+android/.gradle/
+android/local.properties
