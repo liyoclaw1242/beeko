@@ -6,6 +6,7 @@ import '../../../core/design/tokens/app_radii.dart';
 import '../../../core/design/tokens/app_spacing.dart';
 import '../../../features/chat/chat_message.dart';
 import '../mascot_badge.dart';
+import 'command_card.dart';
 
 /// 一則聊天訊息。依 role 決定左右與配色,依 kind 決定內容。
 class MessageBubble extends StatelessWidget {
@@ -16,6 +17,21 @@ class MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (message.isSystem) return _SystemLine(text: message.text ?? '');
+
+    // 指令卡片:寬版 + Beeko 頭像(不套一般氣泡外框)
+    if (message.kind == MessageKind.commandCard) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const MascotBadge(mood: MascotMood.calm, size: 30),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(child: CommandCard(commandKey: message.text ?? '')),
+          ],
+        ),
+      );
+    }
 
     final p = context.palette;
     final isUser = message.isUser;
@@ -116,6 +132,8 @@ class MessageBubble extends StatelessWidget {
           ],
         );
 
+      case MessageKind.commandCard:
+        return const SizedBox.shrink(); // 已在 build 提前處理
       case MessageKind.aiProposal:
       case MessageKind.command:
       case MessageKind.text:

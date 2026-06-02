@@ -68,6 +68,14 @@ class ChatRepo {
             content: Value(text),
           ));
 
+  /// Beeko 回一張指令卡片(content 存指令 key,卡片即時查 DB 渲染)。
+  Future<void> addCommandCard(String commandKey) =>
+      _db.into(_db.messages).insert(MessagesCompanion.insert(
+            role: MessageRole.beeko,
+            kind: MessageKind.commandCard,
+            content: Value(commandKey),
+          ));
+
   /// 語音「辨識中…」佔位,回傳訊息 id 以便辨識完成後更新。
   Future<int> addVoicePending() =>
       _db.into(_db.messages).insert(MessagesCompanion.insert(

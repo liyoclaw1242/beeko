@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database_provider.dart';
 import '../../core/design/theme/app_palette.dart';
 import '../capture/capture_state.dart';
+import '../commands/command.dart';
 import 'chat_message.dart';
 import 'chat_repo.dart';
 
@@ -36,7 +37,21 @@ class ChatController {
     final t = raw.trim();
     if (t.isEmpty) return;
     await _repo.addUserText(t);
-    await _repo.addBeekoText(_cannedReply(t));
+    // `/指令` → 卡片;否則罐頭回覆(之後接本地 LLM)
+    final cmd = CommandInterpreter.parse(t);
+    if (cmd != null) {
+      await _repo.addCommandCard(cmd.key);
+    } else if (t.startsWith('/')) {
+      await _repo.addBeekoText('我還看不懂這個指令耶,試試 /今天 /待辦 /回顧?');
+    } else {
+      await _repo.addBeekoText(_cannedReply(t));
+    }
+  }
+
+  /// 常用功能面板點選 → 等同對 Beeko 說 `/指令`,再回卡片。
+  Future<void> runCommand(BeekoCommand c) async {
+    await _repo.addUserText(c.slash);
+    await _repo.addCommandCard(c.key);
   }
 
   /// 由 ChatScreen 監聽 capture snapshot 後呼叫。

@@ -29,8 +29,8 @@ enum ReminderStatus { scheduled, fired, dismissed, cancelled }
 /// 誰說的
 enum MessageRole { user, beeko, system }
 
-/// 氣泡型態（決定怎麼渲染）
-enum MessageKind { text, voice, taskCard, aiProposal, command }
+/// 氣泡型態（決定怎麼渲染）。⚠️ 只可往後加(intEnum 綁定索引)。
+enum MessageKind { text, voice, taskCard, aiProposal, command, commandCard }
 
 /// 訊息送出狀態（驅動氣泡 UI）
 enum MessageStatus { sending, sent, failed }

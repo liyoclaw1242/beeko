@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/theme/app_theme.dart';
 import '../../../core/design/tokens/app_radii.dart';
 import '../../../core/design/tokens/app_spacing.dart';
+import '../../../features/chat/chat_controller.dart';
+import '../../../features/commands/command.dart';
 
-/// 點 Beeko 後彈出的「常用功能」面板(等同一般 App 的 menu)。
-/// 之後每個項目接到對應頁面 / 指令。
-class QuickActionsSheet extends StatelessWidget {
+/// 點 Beeko 後彈出的「常用功能」面板。
+/// 每個項目 = 對 Beeko 下 `/指令`,聊天室會回一張卡片。
+class QuickActionsSheet extends ConsumerWidget {
   const QuickActionsSheet({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -18,16 +21,8 @@ class QuickActionsSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
-    const actions = <(IconData, String)>[
-      (Icons.today_outlined, '今天'),
-      (Icons.checklist_rtl, '所有待辦'),
-      (Icons.inbox_outlined, '待整理'),
-      (Icons.insights_outlined, '回顧'),
-      (Icons.notifications_outlined, '提醒'),
-      (Icons.settings_outlined, '設定'),
-    ];
 
     return Container(
       decoration: BoxDecoration(
@@ -67,13 +62,12 @@ class QuickActionsSheet extends StatelessWidget {
               crossAxisSpacing: AppSpacing.sm,
               childAspectRatio: 1.05,
               children: [
-                for (final (icon, label) in actions)
+                for (final cmd in BeekoCommand.values)
                   _ActionTile(
-                    icon: icon,
-                    label: label,
+                    cmd: cmd,
                     onTap: () {
                       Navigator.of(context).pop();
-                      // TODO: 接到對應頁面/指令
+                      ref.read(chatControllerProvider).runCommand(cmd);
                     },
                   ),
               ],
@@ -86,14 +80,8 @@ class QuickActionsSheet extends StatelessWidget {
 }
 
 class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
+  const _ActionTile({required this.cmd, required this.onTap});
+  final BeekoCommand cmd;
   final VoidCallback onTap;
 
   @override
@@ -113,9 +101,9 @@ class _ActionTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: p.textPrimary, size: 26),
+              Icon(cmd.icon, color: p.textPrimary, size: 26),
               const SizedBox(height: AppSpacing.xs),
-              Text(label, style: context.text.labelMedium),
+              Text(cmd.label, style: context.text.labelMedium),
             ],
           ),
         ),
